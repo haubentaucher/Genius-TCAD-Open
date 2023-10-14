@@ -1724,6 +1724,7 @@ void SimulationSystem::import_ise(const std::string& filename)
 
 void SimulationSystem::import_gmsh(const std::string& filename)
 {
+  MESSAGE<<__FILE__ << " : " << __LINE__ << " void SimulationSystem::import_gmsh(const std::string& filename)" << std::endl;
   MESSAGE<<"Import System from GMSH file "<< filename << "...\n" << std::endl; RECORD();
 
   GmshIO(*this).read (filename);

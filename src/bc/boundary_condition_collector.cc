@@ -218,10 +218,11 @@ int  BoundaryConditionCollector::bc_setup()
 
   START_LOG("bc_setup()", "BoundaryConditionCollector");
 
-  MESSAGE<<"Bulid boundary conditions on all processors..."<<std::endl;  RECORD();
+  MESSAGE<<__FILE__<< ": " << __LINE__ << " Bulid boundary conditions on all processors..."<<std::endl;  RECORD();
 
   // the number of boundarys
-  unsigned int n_bc = _mesh.boundary_info->n_boundary_ids ();
+  unsigned int n_bc = _mesh.boundary_info->n_boundary_ids();
+  MESSAGE<<__FILE__<< ": " << __LINE__ << " Number of boundaries in mesh: " << n_bc << std::endl;
   _bcs.resize ( n_bc, NULL );
 
   // set the boundary condition index <--> boundary id map

@@ -265,16 +265,24 @@ void BoundaryInfo::add_side(const Elem* elem,
     std::pair<It, It> bound = _boundary_side_id.equal_range(elem);
     while(bound.first!=bound.second)
     {
-      if(bound.first->second.first==side && bound.first->second.second==id) return;
+      if(bound.first->second.first==side && bound.first->second.second==id) {std::cout << "Skip!" << std::endl; return;}
       ++bound.first;
     }
   }
+
+//  std::cout << __FILE__ << ":" << __LINE__ << " side= " << side << " id= " << id << std::endl;
+//  std::cout << __FILE__ << ":" << __LINE__ << " elem.subdomain_id=" << elem->subdomain_id() << std::endl;
+//  std::cout << __FILE__ << ":" << __LINE__ << " elem.key=" << elem->key() << std::endl;
 
   std::pair<unsigned short int, short int> p(side,id);
   std::pair<const Elem*, std::pair<unsigned short int, short int> >  kv (elem, p);
 
   _boundary_side_id.insert(kv);
+//  std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
+//  for(std::set<short int>::iterator iit=_boundary_ids.begin(); iit!=_boundary_ids.end(); iit++) std::cout << *iit << " ";
+//  std::cout << std::endl;
   _boundary_ids.insert(id);
+//  std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
 
   // Possilby add the nodes of the side,
   // no matter they are already there.
@@ -443,6 +451,8 @@ void BoundaryInfo::remove (const Elem* elem, unsigned short int side)
 
 void BoundaryInfo::rebuild_ids()
 {
+  MESSAGE << __FILE__ << " : " << __LINE__ << " Size of _boundary_ids before rebuild: " << _boundary_ids.size() << std::endl;
+
   _boundary_ids.clear();
 
   std::map<const Node*, short int>::iterator node_it = _boundary_node_id.begin();
@@ -452,6 +462,8 @@ void BoundaryInfo::rebuild_ids()
   std::multimap<const Elem*, std::pair<unsigned short int, short int> >::iterator elem_it = _boundary_side_id.begin();
   for(; elem_it != _boundary_side_id.end(); ++elem_it)
     _boundary_ids.insert((*elem_it).second.second);
+
+  MESSAGE << __FILE__ << " : " << __LINE__ << " Size of _boundary_ids after rebuild: " << _boundary_ids.size() << std::endl;
 }
 
 
@@ -866,8 +878,13 @@ void BoundaryInfo::get_subdomains_bd_on( std::map<short int,  std::pair<unsigned
   {
     short int boundary_id = pos->second.second;
 
+    // MESSAGE << "Boundary id pos->second.first  with pos=_boundary_side_id.begin()..._boundary_side_id.end() " << pos->second.first << std::endl;
+    // MESSAGE << "Boundary id pos->second.second with pos=_boundary_side_id.begin()..._boundary_side_id.end() " << boundary_id << std::endl;
+
     const Elem * elem = pos->first;
     if(!elem->on_processor()) continue;
+
+    // MESSAGE << "Subdomain ID of boundary element is " << elem->subdomain_id() << std::endl;
 
     boundary_sub_ids[boundary_id].insert( elem->subdomain_id() );
 
@@ -898,7 +915,7 @@ void BoundaryInfo::get_subdomains_bd_on( std::map<short int,  std::pair<unsigned
       MESSAGE<<"Fatal Error: Genius assert that all the boundary faces (edges) with same"<<std::endl;
       MESSAGE<<"boundary label should either be external boundary of a special region or"<<std::endl;
       MESSAGE<<"interface between two regions."<<std::endl;
-      MESSAGE<<"However, the mesh boundary "<<get_label_by_id(boundary_id)<<" breaks this assert."<<std::endl;
+      MESSAGE<<"However, the mesh boundary with ID "<<boundary_id << " and label  " << get_label_by_id(boundary_id)<<" breaks this assert."<<std::endl;
       MESSAGE<<"This boundary involves "<<sub_ids.size()<<" regions."<<std::endl;
       MESSAGE<<"Please check the device mesh and try again."<<std::endl;
       RECORD();
@@ -1166,6 +1183,8 @@ std::string BoundaryInfo::get_label_by_id(short int id) const
 {
 
   std::string result("invalid_bd");
+
+//  std::cout << "Boundary id to get label for: " << id << std::endl;
 
   if ( _boundary_ids_to_labels.find(id) != _boundary_ids_to_labels.end() )
     return (*_boundary_ids_to_labels.find(id)).second;

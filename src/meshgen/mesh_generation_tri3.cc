@@ -1270,7 +1270,7 @@ int MeshGeneratorTri3::do_refine(MeshRefinement & mesh_refinement)
 
   START_LOG("do_mesh()", "MeshGenerator");
 
-  MESSAGE<<"Regriding Tri3 mesh by MeshGeneratorTri3...\n"; RECORD();
+  MESSAGE<<__FILE__<< ": " << __LINE__ << " Regriding Tri3 mesh by MeshGeneratorTri3...\n"; RECORD();
 
   // call MeshRefinement class to do FEM refine
   mesh_refinement.refine_and_coarsen_elements ();
@@ -1463,7 +1463,8 @@ int MeshGeneratorTri3::do_refine(MeshRefinement & mesh_refinement)
   // free tri_io structure
   triangulateio_finalize();
 
-  MESSAGE<<"Tri3 mesh successfully Regrided.\n"<<std::endl; RECORD();
+  MESSAGE<< __FILE__<< ": " << __LINE__ << " Tri3 mesh successfully Regrided.\n"<<std::endl; RECORD();
+  MESSAGE << __FILE__ << " : " << __LINE__ << " Size of _boundary_ids after regridding: " << _mesh.boundary_info->n_boundary_ids() << std::endl;
 
   STOP_LOG("do_mesh()", "MeshGenerator");
 

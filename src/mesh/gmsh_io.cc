@@ -371,7 +371,7 @@ void GmshIO::read_info (const std::string& name)
       int physical;
       std::string name, material;
       in >> physical >> name >> material;
-      in >> buf;
+      //in >> buf;
       region_info[physical]=std::make_pair(name, material);
     }
     else if (!std::strncmp(buf,"$BoundaryInfo",13))
@@ -379,7 +379,8 @@ void GmshIO::read_info (const std::string& name)
       int physical;
       std::string name;
       in >> physical >> name;
-      in >> buf;
+      //in >> buf;
+      std::cout << __LINE__ << " Physical ID: " << physical << std::endl;
       boundary_info[physical]=name;
     }
   }
@@ -408,13 +409,16 @@ void GmshIO::read_mesh(const std::string& name)
   SimulationSystem & system = FieldInput<SimulationSystem>::system();
   MeshBase & mesh = system.mesh();
 
-  const unsigned int dim = 3;
+  unsigned int dim = 0;
 
   // some variables
   const int  bufLen = 256;
   char       buf[bufLen+1];
   int        format=0, size=0;
   Real       version = 1.0;
+
+  int 		 	nPhysical, pdim, pnum;
+  std::string	pname;
 
   // map to hold the node numbers for translation
   // note the the nodes can be non-consecutive
@@ -451,8 +455,22 @@ void GmshIO::read_mesh(const std::string& name)
           std::cerr << "Error: Unknown data format for mesh\n";
           genius_error();
         }
+        // read the $EndMeshFormat delimiter
+        	in >> buf;
       }
-
+      // read the physical block
+      else if (!std::strncmp(buf,"$PhysicalNames",14))
+      {
+    	  in >> nPhysical;
+    	  std::cout << __FILE__ << ":" << __LINE__ << " " << nPhysical << std::endl;
+    	  for (int i=0; i<nPhysical; i++) {
+    		  in >> pdim >> pnum >> pname;
+    		  if(dim<pdim) dim=pdim; // Mesh dimension is the max. phys dimension
+    		  std::cout << __FILE__ << ":" << __LINE__ << " " << pdim << " " << pnum << " " << pname << std::endl;
+    	  }
+    	  // read the $EndPhysicalNames delimiter
+    	  in >> buf;
+      }
       // read the node block
       else if (!std::strncmp(buf,"$NOD",4) ||
                !std::strncmp(buf,"$NOE",4) ||
@@ -511,11 +529,11 @@ void GmshIO::read_mesh(const std::string& name)
           {
             in >> id >> type >> physical >> elementary >> nnodes;
           }
-          else
+          else // Read only ID, element type and # of tags
           {
             in >> id >> type >> ntags;
             elementary = physical = /* partition = */ 1;
-            for(unsigned int j = 0; j < ntags; j++)
+            for(unsigned int j = 0; j < ntags; j++) // Read all tags (2 for now)
             {
               int tag;
               in >> tag;
@@ -595,16 +613,30 @@ void GmshIO::read_mesh(const std::string& name)
             boundaryElementInfo binfo;
             std::set<unsigned int>::iterator iter = binfo.nodes.begin();
             int nod = 0;
+
+            // If physical of boundary element under consideration is not mapped yet, add it!
+            if(boundary_physical_map.find(physical) == boundary_physical_map.end()) {
+				boundary_physical_map[physical]=boundary_physical_map.size();
+//				std::cout << __LINE__ << " boundary_physical_map[physical]=boundary_physical_map.size()!" << std::endl;
+//				std::cout << __LINE__ << " boundary_physical_map["<<physical<<"]" << " = " << boundary_physical_map[physical] << std::endl;
+//				std::cout << __LINE__ << " boundary_physical_map.size()" << " = " << boundary_physical_map.size() << std::endl;
+			}
+
             for (unsigned int i=0; i<nnodes; i++)
             {
               in >> nod;
-              mesh.boundary_info->add_node(nodetrans[nod], physical);
+              // The next line uses !!physical!! as boundary id.
+              // In line "mesh.boundary_info->add_side(elem, s, boundary_elem[bidx].id);",  boundary_elem[bidx].id=boundary_physical_map[physical] is used!
+              // THIS IS A BUG!!!
+              // mesh.boundary_info->add_node(nodetrans[nod], physical);
+              mesh.boundary_info->add_node(nodetrans[nod], boundary_physical_map[physical]);
               binfo.nodes.insert(iter, nodetrans[nod]);
             }
-            if(boundary_physical_map.find(physical) == boundary_physical_map.end())
-              boundary_physical_map[physical]=boundary_physical_map.size();
+
             binfo.id = boundary_physical_map[physical];
+//            std::cout << __LINE__ << " binfo.id" << " = " << binfo.id << std::endl;
             boundary_elem.push_back(binfo);
+//            std::cout << __LINE__ << " boundary_elem.size() =" << boundary_elem.size() << std::endl;
           }
           /**
            * If the element yet another dimension, just read in the nodes
@@ -625,12 +657,15 @@ void GmshIO::read_mesh(const std::string& name)
               in >> nod;
           }
         }//element loop
-
+        //std::cout << __LINE__ << " boundary_elem.size() =" << boundary_elem.size() << std::endl;
 
         // read the $ENDELM delimiter
         in >> buf;
 
-        
+        // AT THIS POINT, ALL ELEMENTS ARE READ
+        // boundary_physical_map[physical] is filled
+
+//        std::cout << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
         /**
          * If any lower dimensional elements have been found in the file,
          * try to add them to the mesh.boundary_info as sides and nodes with
@@ -648,6 +683,7 @@ void GmshIO::read_mesh(const std::string& name)
             for (;iter!= binfo.nodes.end(); iter++)
               node_index[*iter].push_back(i);
           }
+          //std::cout << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
 
           MeshBase::const_element_iterator       it  = mesh.active_elements_begin();
           const MeshBase::const_element_iterator end = mesh.active_elements_end();
@@ -663,7 +699,6 @@ void GmshIO::read_mesh(const std::string& name)
                 AutoPtr<Elem> side (elem->build_side(s));
                 std::set<unsigned int> side_nodes;
                 std::set<unsigned int>::iterator iter = side_nodes.begin();
-
                 // make a set with all nodes from this side
                 // this allows for easy comparison
                 for (unsigned int ns=0; ns<side->n_nodes(); ns++)
@@ -680,12 +715,19 @@ void GmshIO::read_mesh(const std::string& name)
                   // contain the node sn (typically just 1 to
                   // three). For each of these the set of nodes is
                   // compared to the current element's side nodes
+//                  std::cout << __FILE__<< ":" << __LINE__ << " node_index[sn].size(): " << node_index[sn].size() << std::endl;
                   for (unsigned int n=0; n<node_index[sn].size(); n++)
                   {
                     unsigned int bidx = node_index[sn][n];
                     if (boundary_elem[bidx].nodes == side_nodes)
                     {
-                      mesh.boundary_info->add_side(elem, s, boundary_elem[bidx].id);
+//                    	std::cout << __LINE__ << " boundary_elem.size() = " << boundary_elem.size() << std::endl;
+//                    	std::cout << __FILE__<< ":" << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
+//                    	std::cout << __FILE__<< ":" << __LINE__ << " bidx; sn; n: " << bidx << "; " << sn << "; " << n << std::endl;
+//                    	std::cout << __FILE__<< ":" << __LINE__ << " boundary_elem[bidx].id = " << boundary_elem[bidx].id << std::endl;
+//                    	std::cout << __FILE__<< ":" << __LINE__ << " boundary_elem[bidx].nodes.size() = " << boundary_elem[bidx].nodes.size() << std::endl;
+                    	mesh.boundary_info->add_side(elem, s, boundary_elem[bidx].id);
+//                    	std::cout << __FILE__<< ":" << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl << std::endl;
                     }
                   }
                 }
@@ -698,9 +740,11 @@ void GmshIO::read_mesh(const std::string& name)
 
   }
 
+//  std::cout << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
+
   // set mesh subdomain info
 
-
+  std::cout << "Number of subdomains: " << elem_physical_map.size() << std::endl;
   mesh.set_n_subdomains() = elem_physical_map.size();
 
   std::vector<std::string> regions(mesh.n_subdomains());
@@ -739,7 +783,7 @@ void GmshIO::read_mesh(const std::string& name)
         name =  ss.str();
       }
       else
-       name = boundary_info.find(it->first)->second;
+      name = boundary_info.find(it->first)->second;
 
       bd_map[name] = std::make_pair(it->second, true);
     }
@@ -747,11 +791,9 @@ void GmshIO::read_mesh(const std::string& name)
 
   //build neighbor information for boundary element. then elem->neighbor() is functional
   mesh.find_neighbors();
-  //generate all the bounrary side with id -1
+  //generate all the boundary side with id -1
   //because I don't know if GMSH has marked all the side on. 
   mesh.generate_boundary_info(-1);
-    
-  //mesh.boundary_info->print_info();
   
   //classfy boundary label  
   std::vector<unsigned int>       elems;
@@ -853,6 +895,7 @@ void GmshIO::read_mesh(const std::string& name)
   Bd_It bd_it = bd_map.begin();
   for(; bd_it != bd_map.end(); ++bd_it)
   {
+	std::cout << __FILE__ << " : " << __LINE__ << " ID: " << (*bd_it).second.first << " Label: " << (*bd_it).first << std::endl;
     mesh.boundary_info->set_label_to_id( (*bd_it).second.first, (*bd_it).first, (*bd_it).second.second);
   }
 

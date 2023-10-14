@@ -202,7 +202,12 @@ int SolverControl::mainloop()
     this->do_mesh();
 
     // then, we should see if doping profile and/or mole card exist
-    this->do_process();
+    //this->do_process();
+  }
+
+  if ( decks().is_card_exist("DOPING") )
+  {
+	  this->do_process();
   }
 
   // from above tow steps, maybe the simulation system has been build.
@@ -366,8 +371,10 @@ int SolverControl::do_process()
 {
 #ifdef TCAD_SOLVERS
   // if doping profile card exist
+  MESSAGE << __FILE__ << " : " << __LINE__ << " int SolverControl::do_process()" << std::endl;
   if ( decks().is_card_exist("DOPING") )
   {
+	MESSAGE << __FILE__ << " : " << __LINE__ << " int SolverControl::do_process()" << std::endl;
     DopingSolver = AutoPtr<SolverBase>( new DopingAnalytic(system(), decks()) );
     // parse "PROFILE" card
     DopingSolver->create_solver();
@@ -1744,8 +1751,10 @@ int SolverControl::do_import( const Parser::Card & c )
 
   if(c.is_parameter_exist("gmshfile"))
   {
+	MESSAGE << __FILE__ << " : " << __LINE__ << " Import GMSH & doping" << std::endl;
     std::string gmsh_filename = c.get_string("gmshfile", "");
     system().import_gmsh(gmsh_filename);
+    SolverControl::do_process();
   }
 
 

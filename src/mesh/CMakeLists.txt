@@ -2,6 +2,7 @@
 SET (CXX_SRCS
 boundary_info.cc
 boundary_mesh.cc
+gmsh_io.cc
 mesh_base.cc
 mesh_communication.cc
 mesh_modification.cc

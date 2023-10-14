@@ -12,7 +12,7 @@ fvm_cell_data.cc
 fvm_node_data.cc
 fvm_node_info.cc
 gdml_io.cc
-gmsh_io.cc
+#gmsh_io.cc
 insulator_region.cc
 location_io.cc
 pml_region.cc
