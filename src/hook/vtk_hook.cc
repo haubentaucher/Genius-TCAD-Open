@@ -35,7 +35,7 @@ VTKHook::VTKHook ( SolverBase & solver, const std::string & name, void * param)
     : Hook ( solver, name ), _vtk_prefix ( SolverSpecify::out_prefix ),
       _ddm ( false ), _mixA ( false ), _ddm_ac ( false )
 {
-  this->count  =0;
+  this->count  = SolverSpecify::out_startcnt;
 
   this->_t_step=0;
   this->_f_step=0;

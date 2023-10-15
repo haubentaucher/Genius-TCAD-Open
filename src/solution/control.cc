@@ -1104,6 +1104,7 @@ int SolverControl::do_solve( const Parser::Card & c )
 
   SolverSpecify::out_prefix = c.get_string("out.prefix", "result");
   SolverSpecify::out_append = c.get_bool("out.append", false);
+  SolverSpecify::out_startcnt = c.get_int("out.startcnt", 0);
 
   SolverBase * solver = NULL;
 

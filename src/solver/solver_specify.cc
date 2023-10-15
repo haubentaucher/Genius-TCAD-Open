@@ -71,6 +71,11 @@ namespace SolverSpecify
   bool      out_append;
 
   /**
+   * the start count for numbering output files
+   */
+  int       out_startcnt;
+
+  /**
    * hooks to be installed \<id \<hook_name, hook_parameters\> \>
    */
   std::map<std::string, std::pair<std::string, std::vector<Parser::Parameter> > > Hooks;
