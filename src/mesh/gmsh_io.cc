@@ -26,6 +26,7 @@
 
 // Local includes
 //#include "genius_config.h"
+#include "log.h"
 #include "gmsh_io.h"
 #include "elem.h"
 #include "mesh_base.h"
@@ -462,11 +463,11 @@ void GmshIO::read_mesh(const std::string& name)
       else if (!std::strncmp(buf,"$PhysicalNames",14))
       {
     	  in >> nPhysical;
-    	  std::cout << __FILE__ << ":" << __LINE__ << " " << nPhysical << std::endl;
+    	  MESSAGE << __FILE__ << ":" << __LINE__ << " " << nPhysical << std::endl;
     	  for (int i=0; i<nPhysical; i++) {
     		  in >> pdim >> pnum >> pname;
     		  if(dim<pdim) dim=pdim; // Mesh dimension is the max. phys dimension
-    		  std::cout << __FILE__ << ":" << __LINE__ << " " << pdim << " " << pnum << " " << pname << std::endl;
+    		  MESSAGE << __FILE__ << ":" << __LINE__ << " " << pdim << " " << pnum << " " << pname << std::endl;
     	  }
     	  // read the $EndPhysicalNames delimiter
     	  in >> buf;
@@ -665,7 +666,7 @@ void GmshIO::read_mesh(const std::string& name)
         // AT THIS POINT, ALL ELEMENTS ARE READ
         // boundary_physical_map[physical] is filled
 
-//        std::cout << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
+//        MESSAGE << __FILE__ << ":" << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
         /**
          * If any lower dimensional elements have been found in the file,
          * try to add them to the mesh.boundary_info as sides and nodes with
@@ -740,11 +741,11 @@ void GmshIO::read_mesh(const std::string& name)
 
   }
 
-//  std::cout << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
+  // MESSAGE << __FILE__ << ":" << __LINE__ << " boundary_id.size() = " << mesh.boundary_info->n_boundary_ids()<< std::endl;
 
   // set mesh subdomain info
 
-  std::cout << "Number of subdomains: " << elem_physical_map.size() << std::endl;
+  // MESSAGE << "Number of subdomains: " << elem_physical_map.size() << std::endl;
   mesh.set_n_subdomains() = elem_physical_map.size();
 
   std::vector<std::string> regions(mesh.n_subdomains());
@@ -803,7 +804,6 @@ void GmshIO::read_mesh(const std::string& name)
   // get all the boundary element
   mesh.boundary_info->build_side_list (elems, sides, bds);
 
-
   for (size_t nbd=0; nbd<elems.size(); nbd++ )
   {
     // get the element which has boundary/interface side
@@ -811,12 +811,14 @@ void GmshIO::read_mesh(const std::string& name)
     short int bd_index = bds[nbd];
 
     // face already has label (bd_id = -1 for labelless boundary side)
+//    MESSAGE << __FILE__ << " : " << __LINE__ << " bd_index = " << bd_index << std::endl;
     if(bd_index >= 0 )  continue;
 
-
     //is it an interface side
+//    MESSAGE << __FILE__ << ":" << __LINE__ << " sides[nbd] = " << sides[nbd] << std::endl;
     if( elem->neighbor(sides[nbd])!=NULL )
     {
+//      MESSAGE << __FILE__ << " : " << __LINE__ << std::endl;
       // the element and its neighbor should in diffetent subdomain
       unsigned int sbd_id1 = elem->subdomain_id();
       unsigned int sbd_id2 = elem->neighbor(sides[nbd])->subdomain_id();
@@ -827,7 +829,7 @@ void GmshIO::read_mesh(const std::string& name)
         mesh.boundary_info->remove(elem, sides[nbd]);
         continue;
       }
-
+//      MESSAGE << __FILE__ << " : " << __LINE__ << std::endl;
       // the side should be an interface side
       genius_assert(elem->on_interface());
       genius_assert(elem->neighbor(sides[nbd])->on_interface());
@@ -847,7 +849,7 @@ void GmshIO::read_mesh(const std::string& name)
       else
         bd_label = region2 + "_to_" + region1;
 
-
+//      MESSAGE << __FILE__ << " : " << __LINE__ << "bd_label = " << bd_label << std::endl;
       // if the label already exist
       if( bd_map.find(bd_label) != bd_map.end() )
         bd_index = (*bd_map.find(bd_label)).second.first;
@@ -895,7 +897,7 @@ void GmshIO::read_mesh(const std::string& name)
   Bd_It bd_it = bd_map.begin();
   for(; bd_it != bd_map.end(); ++bd_it)
   {
-	std::cout << __FILE__ << " : " << __LINE__ << " ID: " << (*bd_it).second.first << " Label: " << (*bd_it).first << std::endl;
+	MESSAGE << __FILE__ << " : " << __LINE__ << " ID: " << (*bd_it).second.first << " Label: " << (*bd_it).first << std::endl;
     mesh.boundary_info->set_label_to_id( (*bd_it).second.first, (*bd_it).first, (*bd_it).second.second);
   }
 

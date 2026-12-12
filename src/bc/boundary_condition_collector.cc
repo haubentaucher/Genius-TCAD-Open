@@ -379,7 +379,9 @@ int  BoundaryConditionCollector::bc_setup()
 
       std::string material1 = _mesh.subdomain_material ( sub_id1 );
       std::string material2 = _mesh.subdomain_material ( sub_id2 );
-
+      std::cout << __FILE__ << " line " << __LINE__ << std::endl;
+      std::cout << "material1 = " << material1 << std::endl;
+      std::cout << "material2 = " << material2 << std::endl;
       switch ( determine_bc_by_subdomain ( material1, material2, _resistive_metal_mode ) )
       {
           case IF_Electrode_Semiconductor  :
@@ -1097,13 +1099,6 @@ int BoundaryConditionCollector::Set_BC_ChargeEmit ( const Parser::Card &c )
   return 0;
 }
 
-
-
-
-
-
-
-
 int BoundaryConditionCollector::Set_Electrode_OhmicContact ( const Parser::Card &c )
 {
   // get the region label from user input
@@ -1553,12 +1548,12 @@ int BoundaryConditionCollector::Set_InterConnect ( const Parser::Card &c )
 
 
   // setup each electrode belongs to inter connect
-  std::set<BoundaryCondition * >::iterator it=inter_connect_electrodes.begin();
-  for ( ; it != inter_connect_electrodes.end(); ++it )
-  {
-    ( *it )->set_inter_connect ( inter_connect_electrodes );
-    ( *it )->set_inter_connect_hub ( inter_connector );
-  }
+//  std::set<BoundaryCondition * >::iterator it=inter_connect_electrodes.begin();
+//  for ( ; it != inter_connect_electrodes.end(); ++it )
+//  {
+//    ( *it )->set_inter_connect ( inter_connect_electrodes );
+//    ( *it )->set_inter_connect_hub ( inter_connector );
+//  }
 
   return 0;
 }

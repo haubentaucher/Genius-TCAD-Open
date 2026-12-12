@@ -270,19 +270,19 @@ void BoundaryInfo::add_side(const Elem* elem,
     }
   }
 
-//  std::cout << __FILE__ << ":" << __LINE__ << " side= " << side << " id= " << id << std::endl;
-//  std::cout << __FILE__ << ":" << __LINE__ << " elem.subdomain_id=" << elem->subdomain_id() << std::endl;
-//  std::cout << __FILE__ << ":" << __LINE__ << " elem.key=" << elem->key() << std::endl;
+  //std::cout << __FILE__ << ":" << __LINE__ << " side= " << side << " id= " << id << std::endl;
+  //std::cout << __FILE__ << ":" << __LINE__ << " elem.subdomain_id=" << elem->subdomain_id() << std::endl;
+  //std::cout << __FILE__ << ":" << __LINE__ << " elem.key=" << elem->key() << std::endl;
 
   std::pair<unsigned short int, short int> p(side,id);
   std::pair<const Elem*, std::pair<unsigned short int, short int> >  kv (elem, p);
 
   _boundary_side_id.insert(kv);
-//  std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
-//  for(std::set<short int>::iterator iit=_boundary_ids.begin(); iit!=_boundary_ids.end(); iit++) std::cout << *iit << " ";
-//  std::cout << std::endl;
+  //std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
+  //for(std::set<short int>::iterator iit=_boundary_ids.begin(); iit!=_boundary_ids.end(); iit++) std::cout << *iit << " ";
+  //std::cout << std::endl;
   _boundary_ids.insert(id);
-//  std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
+  //std::cout << __FILE__<< ":" << __LINE__ << " _boundary_ids.size() " << _boundary_ids.size() << std::endl;
 
   // Possilby add the nodes of the side,
   // no matter they are already there.

@@ -96,6 +96,8 @@ void ElectrodeInterConnectBC::inter_connect_fill_value(Vec x, Vec L)
 void ElectrodeInterConnectBC::inter_connect_function(PetscScalar *x , Vec f, InsertMode &add_value_flag)
 {
 
+	std::cout << __FILE__ << " line " << __LINE__ << std::endl;
+
   // note, we will use ADD_VALUES to set values of vec f
   // if the previous operator is not ADD_VALUES, we should assembly the vec
   if( (add_value_flag != ADD_VALUES) && (add_value_flag != NOT_SET_VALUES) )
@@ -108,9 +110,11 @@ void ElectrodeInterConnectBC::inter_connect_function(PetscScalar *x , Vec f, Ins
   {
 
     const PetscScalar mna_scaling = this->ext_circuit()->mna_scaling(SolverSpecify::dt);
+    std::cout << __FILE__ << " line " << __LINE__ << " : mna_scaling = this->ext_circuit()->mna_scaling(SolverSpecify::dt) >> " << mna_scaling << std::endl;
 
     // potential of inter-connect node
     PetscScalar Vic = x[this->local_offset()];
+    std::cout << __FILE__ << " line " << __LINE__ << " : Vic = x[this->local_offset()] >> " << Vic << std::endl;
     ext_circuit()->potential() = Vic;
 
     // total current flow into each electrodes
@@ -118,10 +122,14 @@ void ElectrodeInterConnectBC::inter_connect_function(PetscScalar *x , Vec f, Ins
     const std::vector<BoundaryCondition * > & electrodes = this->inter_connect();
     for(unsigned int n=0; n<electrodes.size(); ++n)
     {
+      std::cout << __FILE__ << " line " << __LINE__ << " : Processing boundary condition " << n << std::endl;
       const BoundaryCondition * electrode = electrodes[n];
       PetscScalar Ve = x[electrode->local_offset()];
       PetscScalar r  = electrode->ext_circuit()->inter_connect_resistance();
       I += mna_scaling*(Vic-Ve)/r;
+      std::cout << __FILE__ << " line " << __LINE__ << " : Ve = x[electrode->local_offset()] >> " << Ve << std::endl;
+      std::cout << __FILE__ << " line " << __LINE__ << " : r  = electrode->ext_circuit()->inter_connect_resistance() >> " << r << std::endl;
+      std::cout << __FILE__ << " line " << __LINE__ << " : mna_scaling*(Vic-Ve)/r >> " << mna_scaling*(Vic-Ve)/r << std::endl;
     }
 
     // total current should be zero

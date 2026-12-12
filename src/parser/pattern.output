@@ -74,7 +74,7 @@ Nicht-Terminal und die Regeln, in denen sie verwendet werden
 
 Zustand 0
 
-    0 $accept: . inputfile $end
+    0 $accept: • inputfile $end
 
     STRING_VALUE  schiebe und gehe zu Zustand 1 über
     COMMENT       schiebe und gehe zu Zustand 2 über
@@ -85,23 +85,23 @@ Zustand 0
 
 Zustand 1
 
-    3 command: STRING_VALUE . '{' parameters '}'
-    4        | STRING_VALUE . '{' '}'
+    3 command: STRING_VALUE • '{' parameters '}'
+    4        | STRING_VALUE • '{' '}'
 
     '{'  schiebe und gehe zu Zustand 5 über
 
 
 Zustand 2
 
-    5 command: COMMENT .
+    5 command: COMMENT •
 
     $default  reduziere mit Regel 5 (command)
 
 
 Zustand 3
 
-    0 $accept: inputfile . $end
-    2 inputfile: inputfile . command
+    0 $accept: inputfile • $end
+    2 inputfile: inputfile • command
 
     $end          schiebe und gehe zu Zustand 6 über
     STRING_VALUE  schiebe und gehe zu Zustand 1 über
@@ -112,15 +112,15 @@ Zustand 3
 
 Zustand 4
 
-    1 inputfile: command .
+    1 inputfile: command •
 
     $default  reduziere mit Regel 1 (inputfile)
 
 
 Zustand 5
 
-    3 command: STRING_VALUE '{' . parameters '}'
-    4        | STRING_VALUE '{' . '}'
+    3 command: STRING_VALUE '{' • parameters '}'
+    4        | STRING_VALUE '{' • '}'
 
     STRING_VALUE  schiebe und gehe zu Zustand 8 über
     '}'           schiebe und gehe zu Zustand 9 über
@@ -131,26 +131,26 @@ Zustand 5
 
 Zustand 6
 
-    0 $accept: inputfile $end .
+    0 $accept: inputfile $end •
 
     $default  annehmen
 
 
 Zustand 7
 
-    2 inputfile: inputfile command .
+    2 inputfile: inputfile command •
 
     $default  reduziere mit Regel 2 (inputfile)
 
 
 Zustand 8
 
-    8 parameter: STRING_VALUE . BOOL BOOL_VALUE
-    9          | STRING_VALUE . INTEGER INTEGER_VALUE
-   10          | STRING_VALUE . REAL REAL_VALUE
-   11          | STRING_VALUE . REAL INTEGER_VALUE
-   12          | STRING_VALUE . STRING STRING_VALUE
-   13          | STRING_VALUE . ENUM '<' string_values '>' STRING_VALUE
+    8 parameter: STRING_VALUE • BOOL BOOL_VALUE
+    9          | STRING_VALUE • INTEGER INTEGER_VALUE
+   10          | STRING_VALUE • REAL REAL_VALUE
+   11          | STRING_VALUE • REAL INTEGER_VALUE
+   12          | STRING_VALUE • STRING STRING_VALUE
+   13          | STRING_VALUE • ENUM '<' string_values '>' STRING_VALUE
 
     INTEGER  schiebe und gehe zu Zustand 12 über
     REAL     schiebe und gehe zu Zustand 13 über
@@ -161,15 +161,15 @@ Zustand 8
 
 Zustand 9
 
-    4 command: STRING_VALUE '{' '}' .
+    4 command: STRING_VALUE '{' '}' •
 
     $default  reduziere mit Regel 4 (command)
 
 
 Zustand 10
 
-    3 command: STRING_VALUE '{' parameters . '}'
-    7 parameters: parameters . parameter
+    3 command: STRING_VALUE '{' parameters • '}'
+    7 parameters: parameters • parameter
 
     STRING_VALUE  schiebe und gehe zu Zustand 8 über
     '}'           schiebe und gehe zu Zustand 17 über
@@ -179,22 +179,22 @@ Zustand 10
 
 Zustand 11
 
-    6 parameters: parameter .
+    6 parameters: parameter •
 
     $default  reduziere mit Regel 6 (parameters)
 
 
 Zustand 12
 
-    9 parameter: STRING_VALUE INTEGER . INTEGER_VALUE
+    9 parameter: STRING_VALUE INTEGER • INTEGER_VALUE
 
     INTEGER_VALUE  schiebe und gehe zu Zustand 19 über
 
 
 Zustand 13
 
-   10 parameter: STRING_VALUE REAL . REAL_VALUE
-   11          | STRING_VALUE REAL . INTEGER_VALUE
+   10 parameter: STRING_VALUE REAL • REAL_VALUE
+   11          | STRING_VALUE REAL • INTEGER_VALUE
 
     INTEGER_VALUE  schiebe und gehe zu Zustand 20 über
     REAL_VALUE     schiebe und gehe zu Zustand 21 über
@@ -202,77 +202,77 @@ Zustand 13
 
 Zustand 14
 
-   12 parameter: STRING_VALUE STRING . STRING_VALUE
+   12 parameter: STRING_VALUE STRING • STRING_VALUE
 
     STRING_VALUE  schiebe und gehe zu Zustand 22 über
 
 
 Zustand 15
 
-    8 parameter: STRING_VALUE BOOL . BOOL_VALUE
+    8 parameter: STRING_VALUE BOOL • BOOL_VALUE
 
     BOOL_VALUE  schiebe und gehe zu Zustand 23 über
 
 
 Zustand 16
 
-   13 parameter: STRING_VALUE ENUM . '<' string_values '>' STRING_VALUE
+   13 parameter: STRING_VALUE ENUM • '<' string_values '>' STRING_VALUE
 
     '<'  schiebe und gehe zu Zustand 24 über
 
 
 Zustand 17
 
-    3 command: STRING_VALUE '{' parameters '}' .
+    3 command: STRING_VALUE '{' parameters '}' •
 
     $default  reduziere mit Regel 3 (command)
 
 
 Zustand 18
 
-    7 parameters: parameters parameter .
+    7 parameters: parameters parameter •
 
     $default  reduziere mit Regel 7 (parameters)
 
 
 Zustand 19
 
-    9 parameter: STRING_VALUE INTEGER INTEGER_VALUE .
+    9 parameter: STRING_VALUE INTEGER INTEGER_VALUE •
 
     $default  reduziere mit Regel 9 (parameter)
 
 
 Zustand 20
 
-   11 parameter: STRING_VALUE REAL INTEGER_VALUE .
+   11 parameter: STRING_VALUE REAL INTEGER_VALUE •
 
     $default  reduziere mit Regel 11 (parameter)
 
 
 Zustand 21
 
-   10 parameter: STRING_VALUE REAL REAL_VALUE .
+   10 parameter: STRING_VALUE REAL REAL_VALUE •
 
     $default  reduziere mit Regel 10 (parameter)
 
 
 Zustand 22
 
-   12 parameter: STRING_VALUE STRING STRING_VALUE .
+   12 parameter: STRING_VALUE STRING STRING_VALUE •
 
     $default  reduziere mit Regel 12 (parameter)
 
 
 Zustand 23
 
-    8 parameter: STRING_VALUE BOOL BOOL_VALUE .
+    8 parameter: STRING_VALUE BOOL BOOL_VALUE •
 
     $default  reduziere mit Regel 8 (parameter)
 
 
 Zustand 24
 
-   13 parameter: STRING_VALUE ENUM '<' . string_values '>' STRING_VALUE
+   13 parameter: STRING_VALUE ENUM '<' • string_values '>' STRING_VALUE
 
     STRING_VALUE  schiebe und gehe zu Zustand 25 über
 
@@ -281,15 +281,15 @@ Zustand 24
 
 Zustand 25
 
-   14 string_values: STRING_VALUE .
+   14 string_values: STRING_VALUE •
 
     $default  reduziere mit Regel 14 (string_values)
 
 
 Zustand 26
 
-   13 parameter: STRING_VALUE ENUM '<' string_values . '>' STRING_VALUE
-   15 string_values: string_values . STRING_VALUE
+   13 parameter: STRING_VALUE ENUM '<' string_values • '>' STRING_VALUE
+   15 string_values: string_values • STRING_VALUE
 
     STRING_VALUE  schiebe und gehe zu Zustand 27 über
     '>'           schiebe und gehe zu Zustand 28 über
@@ -297,20 +297,20 @@ Zustand 26
 
 Zustand 27
 
-   15 string_values: string_values STRING_VALUE .
+   15 string_values: string_values STRING_VALUE •
 
     $default  reduziere mit Regel 15 (string_values)
 
 
 Zustand 28
 
-   13 parameter: STRING_VALUE ENUM '<' string_values '>' . STRING_VALUE
+   13 parameter: STRING_VALUE ENUM '<' string_values '>' • STRING_VALUE
 
     STRING_VALUE  schiebe und gehe zu Zustand 29 über
 
 
 Zustand 29
 
-   13 parameter: STRING_VALUE ENUM '<' string_values '>' STRING_VALUE .
+   13 parameter: STRING_VALUE ENUM '<' string_values '>' STRING_VALUE •
 
     $default  reduziere mit Regel 13 (parameter)
