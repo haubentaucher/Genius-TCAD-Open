@@ -45,7 +45,7 @@
 
 #include "vtk_io.h"
 #include "vtk2_io.h"
-#include "cgns_io.h"
+#include "genius_cgns_io.h"
 #include "stanford_io.h"
 #include "tif3d_io.h"
 #include "gdml_io.h"
